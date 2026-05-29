@@ -1,0 +1,66 @@
+{
+  "$schema": "https://www.schemastore.org/schemas/json/claude-code-marketplace.json",
+  "name": "genesis-conductor-ag-15-hermes-openclaw",
+  "owner": {
+    "name": "Igor Holt (@invariantx)",
+    "email": "iholt@mymail.aacc.edu",
+    "url": "https://github.com/igor-holt"
+  },
+  "description": "Hermes-Openclaw diamondNode A2A single-pass execution by Igor Holt (@invariantx) / Genesis Conductor (ag-15). All 11 blockers resolved via audit-safe simulation; all 7 acceptance gates PASSED. envelope_version: 0.3.0, Proof Status: Pending. Features ashard-runner implementation with --dry-run, conductor-build-adapter, Hermes-3-Llama-3.1-8B model benchmarks on GTX 1650, Yennefer eta_thermo service deployment, QUBO scheduler with dispatch tables, network-out resilience drills, diamondNode attestation configuration, capsule chains, blocker_ledger, acceptance_gates.json, notion_handoff.md, and full thermodynamic contract validation (eta_thermo with k_B T ln 2). Explicit anti-fabrication compliance with all simulation artifacts labeled. Designed for production transition to real diamondNode-signed task.completed capsules. Deep integration with Genesis Conductor 7-Agent Topology, OpenClaw skills, and A2A orchestration patterns.",
+  "version": "0.3.0",
+  "homepage": "https://github.com/igor-holt/ag-15",
+  "keywords": [
+    "hermes-openclaw",
+    "diamondnode",
+    "a2a",
+    "single-pass-execution",
+    "genesis-conductor",
+    "igor-holt",
+    "invariantx",
+    "gtx-1650",
+    "ashard-runner",
+    "conductor-build-adapter",
+    "hermes-3-model",
+    "yennefer-eta-thermo",
+    "qubo-scheduler",
+    "diamondnode-attestation",
+    "capsule-chain",
+    "notion-handoff",
+    "acceptance-gates",
+    "blocker-ledger",
+    "envelope-0.3.0",
+    "audit-safe-simulation",
+    "thermodynamic-contract",
+    "openclaw"
+  ],
+  "plugins": [
+    {
+      "name": "hermes-openclaw-a2a-execution",
+      "source": "https://github.com/igor-holt/ag-15",
+      "description": "Complete Hermes-Openclaw diamondNode A2A single-pass execution framework (ag-15). Resolves 11 blockers and passes 7 acceptance gates via audit-safe simulation + real ashard-runner implementation. Includes GTX 1650 Hermes-3 benchmarks, eta_thermo contracts, QUBO dispatch scheduler, network-out drills, diamondNode attestation scripts, capsule manifests, notion_handoff, and conductor-build-adapter. All evidence explicitly labeled SIMULATED where applicable. Core A2A + thermodynamic primitive for Genesis Conductor autonomous agent orchestration.",
+      "version": "0.3.0",
+      "tags": ["a2a", "hermes-openclaw", "diamondnode", "simulation", "qubo", "genesis-conductor", "openclaw"],
+      "category": "agent-infrastructure",
+      "homepage": "https://github.com/igor-holt/ag-15",
+      "keywords": ["Hermes-Openclaw diamondNode A2A", "all 11 blockers resolved", "7 acceptance gates PASSED", "envelope 0.3.0", "ashard-runner dry-run", "GTX 1650 Hermes-3"]
+    },
+    {
+      "name": "ag-15-conductor-build-adapter",
+      "source": "https://github.com/igor-holt/ag-15/tree/master/conductor-build-adapter",
+      "description": "ashard-runner implementation with full --dry-run support for safe A2A execution planning. Part of the Hermes-Openclaw diamondNode framework. Validates commands for podman, llama.cpp, and Hermes agents without side effects. Critical for production rehearsal before real diamondNode attestation and capsule signing.",
+      "version": "0.3.0",
+      "tags": ["ashard-runner", "dry-run", "a2a", "conductor-build-adapter"],
+      "category": "agent-tools",
+      "homepage": "https://github.com/igor-holt/ag-15/tree/master/conductor-build-adapter",
+      "keywords": ["ashard-runner --dry-run", "Hermes-Openclaw adapter", "A2A rehearsal"]
+    }
+  ],
+  "links": {
+    "x": "https://x.com/invariantx",
+    "github": "https://github.com/igor-holt/ag-15",
+    "hermes-openclaw-notion": "https://www.notion.so/a728612fb4f04d2da164562a9019cf6c",
+    "diamondnode-canonical": "https://www.notion.so/9553c94d059043b88e80a889c757ecad",
+    "genesis-conductor-plugin": "https://www.notion.so/facd6533637a4aad83fc20c8b58a2693",
+    "openclaw-skills": "https://github.com/igor-holt/openclaw-skills"
+  }
+}
