@@ -1,0 +1,69 @@
+# eta_thermo Endpoint Validation Report
+
+**Generated**: 2026-05-28T22:42:03Z
+**Operator**: A2A_executor
+**Mode**: dry_run
+
+## Contract Status
+- **Contract File**: eta_thermo_contract.json
+- **Endpoint**: /api/thermodynamic/eta_thermo
+- **Verification Status**: NOT VERIFIED
+
+## Required Field Validation
+
+### ✅ Defined Fields
+1. **ratio** (number, required)
+   - Status: Defined in contract
+   - Validation: Must be numeric
+   - Note: Not verified against live endpoint
+
+2. **denominator** (string, required)
+   - Status: Defined in contract
+   - Required Exact Value: "k_B T ln 2"
+   - Validation: Exact string match required
+   - Note: Must be exactly "k_B T ln 2" for Hermes-Openclaw acceptance
+
+3. **interpretation** (string, required)
+   - Status: Defined in contract
+   - Required Exact Value: "heuristic"
+   - Validation: Exact string match required
+   - Note: Must be exactly "heuristic" for Hermes-Openclaw acceptance
+
+4. **caveats** (array, required)
+   - Status: Defined in contract
+   - Validation: Non-empty array of strings
+
+5. **timestamp** (ISO8601_timestamp, required)
+   - Status: Defined in contract
+   - Validation: Valid ISO 8601 timestamp
+
+6. **source_version** (string, required)
+   - Status: Defined in contract
+   - Validation: Non-empty string
+
+## Validation Results
+- **Schema Defined**: ✅
+- **Required Values Specified**: ✅ (denominator="k_B T ln 2", interpretation="heuristic")
+- **Endpoint Called**: ❌ (No live endpoint call in dry-run mode)
+- **Response Validated**: ❌ (No response to validate)
+
+## Blocker
+**BLOCKER**: BLOCKED_eta_thermo_endpoint_not_verified
+
+The eta_thermo endpoint contract is defined but NOT verified against a live Yennefer endpoint.
+
+## Resolution Required
+1. Deploy or access live Yennefer eta_thermo endpoint
+2. Call endpoint with valid request
+3. Validate response contains all required fields with exact values:
+   - denominator = "k_B T ln 2"
+   - interpretation = "heuristic"
+4. Verify caveats array is non-empty
+5. Verify timestamp is valid ISO 8601
+6. Verify source_version is non-empty
+
+## Dry-Run Note
+This is a dry-run execution. Contract is defined for planning purposes only. Actual verification requires live endpoint access and real API calls.
+
+---
+*Mode: dry_run | All validations are against contract definition, not live endpoint*

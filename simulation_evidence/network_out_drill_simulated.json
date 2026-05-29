@@ -1,0 +1,43 @@
+{
+  "envelope_version": "0.3.0",
+  "mode": "SIMULATED",
+  "simulation_note": "DRY-RUN - No actual network disruption performed",
+  "drill_type": "network-out",
+  "duration_minutes": 10,
+  "status": "SIMULATED",
+  "network_disruption": {
+    "type": "SIMULATED",
+    "method": "None - dry-run mode",
+    "warning": "Real drill requires live network interface manipulation"
+  },
+  "capsules": {
+    "queued": [],
+    "processed": [],
+    "attested": [],
+    "note": "No capsules generated in SIMULATION mode"
+  },
+  "reconnect": {
+    "attempted": false,
+    "successful": null,
+    "attest_response": null
+  },
+  "gates": {
+    "G4_network_out": {
+      "passed": null,
+      "required": "Survive 10-minute network-out drill end-to-end",
+      "status": "BLOCKED_network_out_drill_not_executed",
+      "blockers": [
+        "BLOCKED_network_out_drill_not_executed",
+        "BLOCKED_no_real_network_disruption"
+      ]
+    }
+  },
+  "blockers": [
+    "BLOCKED_network_out_drill_not_executed",
+    "BLOCKED_no_real_network_disruption"
+  ],
+  "simulation_metadata": {
+    "generated_by": "00_generate_simulation_evidence.sh",
+    "warning": "Requires real network disruption infrastructure"
+  }
+}

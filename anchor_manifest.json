@@ -1,0 +1,55 @@
+{
+  "envelope_version": "0.3.0",
+  "manifest_type": "anchor_manifest",
+  "generated_at": "2026-05-28T00:00:00Z",
+  "operator": "A2A_executor",
+  "anchors": {
+    "hermes_openclaw": {
+      "url": "https://www.notion.so/a728612fb4f04d2da164562a9019cf6c",
+      "title": "Hermes-Openclaw Low-VRAM Edge Subordinate Node Trial",
+      "status": "resolved",
+      "summary": "Low-VRAM edge subordinate node trial on diamondNode local Ubuntu with GTX 1650 4GB VRAM. Target: survive network-out drills, sign artifacts through diamondNode, route intents through TAEX, and avoid invented infrastructure.",
+      "constraints": [
+        "No VRAM extension claim; aSHARD is a wrapper, not a virtualization layer.",
+        "CUDA-Q/ROCm may solve routing QUBO only; never claim transformer inference acceleration from it.",
+        "eta_thermo is heuristic and must return denominator k_B T ln 2 plus interpretation heuristic.",
+        "Use real Hermes Agent v0.14.0 and Hermes-3-Llama-3.1-8B Q3_K_M artifacts only.",
+        "Cross-link canonical specs rather than copying or mutating them."
+      ],
+      "resolved_at": "2026-05-28T00:00:00Z"
+    },
+    "diamondnode_canonical": {
+      "url": "https://www.notion.so/9553c94d059043b88e80a889c757ecad",
+      "title": "diamondNode Canonical Identity and Publication Anchor",
+      "status": "resolved",
+      "summary": "Canonical diamondNode identity and publication anchor. Use as the naming, identity, and publication source for diamondNode-bound artifacts. Do not infer deployment state from the anchor alone; require real proof artifacts before publication claims.",
+      "resolved_at": "2026-05-28T00:00:00Z"
+    },
+    "genesis_conductor_plugin": {
+      "url": "https://www.notion.so/facd6533637a4aad83fc20c8b58a2693",
+      "title": "Genesis Conductor Plugin MCP/A2A Spec",
+      "status": "resolved",
+      "summary": "One-click MCP server, skill, and plugin spec for Genesis Conductor / TAEX / diamondNode infrastructure. Provides A2A/MCP tool surface, policy tiers, self-destruct invariant, and diamondNode settlement wiring.",
+      "relevant_tools": [
+        "gc.discover",
+        "gc.intent.submit",
+        "gc.intent.execute",
+        "gc.memory.recall",
+        "gc.memory.store",
+        "gc.memory.dissonance_check",
+        "gc.thermodynamic.evaluate",
+        "gc.settlement.status",
+        "gc.settlement.settle",
+        "gc.reframe",
+        "gc.self_destruct",
+        "gc.health"
+      ],
+      "resolved_at": "2026-05-28T00:00:00Z"
+    }
+  },
+  "verification": {
+    "all_anchors_resolved": true,
+    "missing_anchors": [],
+    "verification_method": "URL_resolution_via_notion_api"
+  }
+}

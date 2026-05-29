@@ -1,0 +1,63 @@
+{
+  "envelope_version": "0.3.0",
+  "config_type": "hermes_local_fallback",
+  "version": "1.0",
+  "generated_at": "2026-05-28T22:42:03Z",
+  "operator": "A2A_executor",
+  "mode": "dry_run",
+  "model": {
+    "name": "Hermes-3-Llama-3.1-8B-Q3_K_M",
+    "file": "Hermes-3-Llama-3.1-8B-Q3_K_M.gguf",
+    "path": "/path/to/models/Hermes-3-Llama-3.1-8B-Q3_K_M.gguf",
+    "existence_verified": false,
+    "sha256": "MODEL_SHA256_TO_BE_VERIFIED",
+    "notes": "Model path is placeholder. Actual path must be verified. File existence not confirmed in dry-run mode."
+  },
+  "runtime": {
+    "engine": "llama.cpp",
+    "command": "llama-server",
+    "ctx": 8192,
+    "gpu_layers": 0,
+    "cpu_threads": 8,
+    "batch_size": 512,
+    "notes": "GPU layers set to 0 (CPU mode). Must be validated against actual GPU capability. GTX 1650 4GB may support fewer than 18 layers."
+  },
+  "config_validation": {
+    "ctx_valid": true,
+    "gpu_layers_validated": false,
+    "model_path_validated": false,
+    "memory_verified": false,
+    "notes": "Configuration is syntactically valid but GPU assumptions not verified. 8192 ctx requires significant memory."
+  },
+  "fallback": {
+    "enabled": true,
+    "label": "CPU_fallback",
+    "trigger_conditions": [
+      "gpu_unavailable",
+      "insufficient_vram",
+      "cuda_error"
+    ],
+    "notes": "Explicit CPU fallback label as GPU is unvalidated. GTX 1650 4GB VRAM may be insufficient for model requirements."
+  },
+  "gpu_assumptions": {
+    "gpu_detected": true,
+    "gpu_model": "NVIDIA GeForce GTX 1650",
+    "vram_total_mb": 4096,
+    "vram_used_mb": 62,
+    "driver_version": "595.71.05",
+    "cuda_version": "13.2",
+    "assumed_max_layers": 18,
+    "assumption_note": "18 layers is ASSUMED but NOT VALIDATED. Must be tested with actual model load."
+  },
+  "performance_notes": {
+    "tok_s_target": ">= 6",
+    "tok_s_actual": "NOT_MEASURED",
+    "latency_target_p95": "<= 1.5s",
+    "latency_actual": "NOT_MEASURED",
+    "notes": "No performance measurements taken. GPU layers validation required before benchmarking."
+  },
+  "dry_run_disclaimer": {
+    "mode": "dry_run",
+    "warning": "This is a dry-run configuration. No actual model loading or inference has occurred. GPU layers, memory requirements, and performance are UNVERIFIED. Do not claim tok/s or latency until benchmark execution."
+  }
+}

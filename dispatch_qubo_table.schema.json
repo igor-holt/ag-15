@@ -1,0 +1,78 @@
+{
+  "envelope_version": "0.3.0",
+  "schema_type": "qubo_routing_table",
+  "version": "1.0",
+  "description": "Schema for Dispatch Router QUBO routing table artifacts",
+  "fields": {
+    "artifact_id": {
+      "type": "string",
+      "required": true,
+      "description": "Unique identifier for this QUBO table artifact"
+    },
+    "published_at": {
+      "type": "ISO8601_timestamp",
+      "required": true,
+      "description": "Timestamp when table was published"
+    },
+    "route_candidates": {
+      "type": "array",
+      "required": true,
+      "items": {
+        "type": "object",
+        "properties": {
+          "route_id": {
+            "type": "string",
+            "required": true
+          },
+          "semantic_class": {
+            "type": "string",
+            "required": true,
+            "enum": ["local_fallback", "cloud_lane", "openclaw_subagent", "dispatch_qubo", "attest", "blocked"]
+          },
+          "energy_class": {
+            "type": "string",
+            "required": true,
+            "enum": ["low", "medium", "high", "critical"]
+          },
+          "cost_weight": {
+            "type": "number",
+            "required": true,
+            "minimum": 0
+          },
+          "latency_weight": {
+            "type": "number",
+            "required": true,
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "eta_thermo_required": {
+      "type": "boolean",
+      "required": true,
+      "description": "Whether eta_thermo evaluation is required for this table"
+    },
+    "dissonance_required": {
+      "type": "boolean",
+      "required": true,
+      "description": "Whether dissonance check is required for this table"
+    },
+    "allowed_lane": {
+      "type": "string",
+      "required": true,
+      "enum": ["local_fallback", "cloud_lane", "openclaw_subagent", "dispatch_qubo", "attest", "blocked"]
+    },
+    "scheduler_mode": {
+      "type": "string",
+      "required": true,
+      "enum": ["live", "dry_run", "simulated"]
+    }
+  },
+  "hash_fields": ["artifact_id", "published_at", "route_candidates", "eta_thermo_required", "dissonance_required", "allowed_lane"],
+  "validation_rules": {
+    "min_route_candidates": 1,
+    "max_route_candidates": 100,
+    "cost_weight_range": [0, 1000],
+    "latency_weight_range": [0, 1000]
+  }
+}

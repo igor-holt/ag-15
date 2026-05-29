@@ -1,0 +1,2 @@
+{"envelope_version":"0.3.0","event_type":"hermes.gateway.intent","intent_id":"intent-sim-001","source_channel":"telegram","received_at":"2026-05-28T22:42:03Z","payload_sha256":"simulated_hash_1","mode":"dry_run","proof_status":"Pending","note":"SIMULATED: Network-out drill dry-run"}
+{"envelope_version":"0.3.0","event_type":"hermes.gateway.intent","intent_id":"intent-sim-002","source_channel":"telegram","received_at":"2026-05-28T22:42:08Z","payload_sha256":"simulated_hash_2","mode":"dry_run","proof_status":"Pending","note":"SIMULATED: Network-out drill dry-run"}

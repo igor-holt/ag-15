@@ -1,0 +1,390 @@
+#!/bin/bash
+# aSHARD Runner - Hermes-Openclaw diamondNode
+# Version: 0.1.0
+# Purpose: Execute aSHARD (adaptive SHARD) workloads with podman, llama.cpp, Hermes Agent
+# 
+# IMPORTANT: This is a wrapper script, NOT a virtualization layer.
+# aSHARD is a configuration wrapper, not a VRAM extension mechanism.
+
+set -euo pipefail
+
+# =============================================================
+# CONFIGURATION
+# =============================================================
+
+SCRIPT_NAME="ashard-runner"
+VERSION="0.1.0"
+DRY_RUN_MODE=false
+VERBOSE=false
+
+# Defaults
+CONFIG_FILE=""
+MODEL_PATH=""
+CONTAINER_IMAGE="ghcr.io/ggerganov/llama.cpp:latest"
+PODMAN_ARGS=()
+LLAMA_ARGS=()
+NETWORK_MODE="default"
+GPU_LAYERS=18
+CTX_SIZE=8192
+THREADS=$(nproc)
+
+# =============================================================
+# HELP
+# =============================================================
+
+usage() {
+    cat <<'EOF'
+Usage: ashard-runner [OPTIONS] [COMMAND]
+
+Execute aSHARD workloads with configurable compute backends.
+
+OPTIONS:
+  --config FILE          Path to aSHARD configuration JSON file
+  --model PATH           Path to GGUF model file
+  --dry-run              Print planned commands without executing (exit 1 if config invalid)
+  --verbose              Enable verbose output
+  --network-mode MODE    Network configuration: default, isolated, host, none
+  --gpu-layers N        Number of GPU layers (default: 18)
+  --ctx-size N           Context size (default: 8192)
+  --threads N           Number of CPU threads (default: auto)
+  --container-image URI  Podman container image (default: ghcr.io/ggerganov/llama.cpp:latest)
+  -h, --help             Show this help message
+
+COMMANDS:
+  run                    Execute the aSHARD workload
+  validate              Validate configuration without running
+  generate-config       Generate a sample configuration file
+
+EXAMPLES:
+  # Dry run - print commands without execution
+  ashard-runner --config ashard.json --dry-run
+
+  # Real execution
+  ashard-runner --config ashard.json --model hermes-3-llama-3.1-8b-q3_k_m.gguf
+
+  # Generate sample config
+  ashard-runner generate-config > ashard.json
+
+NOTES:
+  - aSHARD is a configuration wrapper, NOT VRAM virtualization
+  - Podman must be installed for container execution
+  - llama.cpp must be available either locally or in container
+  - GPU acceleration requires CUDA and NVIDIA Container Toolkit
+EOF
+}
+
+# =============================================================
+# PARSING
+# =============================================================
+
+parse_args() {
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --config)
+                CONFIG_FILE="$2"
+                shift 2
+                ;;
+            --model)
+                MODEL_PATH="$2"
+                shift 2
+                ;;
+            --dry-run)
+                DRY_RUN_MODE=true
+                shift
+                ;;
+            --verbose)
+                VERBOSE=true
+                shift
+                ;;
+            --network-mode)
+                NETWORK_MODE="$2"
+                shift 2
+                ;;
+            --gpu-layers)
+                GPU_LAYERS="$2"
+                shift 2
+                ;;
+            --ctx-size)
+                CTX_SIZE="$2"
+                shift 2
+                ;;
+            --threads)
+                THREADS="$2"
+                shift 2
+                ;;
+            --container-image)
+                CONTAINER_IMAGE="$2"
+                shift 2
+                ;;
+            -h|--help)
+                usage
+                exit 0
+                ;;
+            run|validate|generate-config)
+                COMMAND="$1"
+                shift
+                ;;
+            *)
+                echo "ERROR: Unknown argument: $1" >&2
+                usage
+                exit 1
+                ;;
+        esac
+    done
+}
+
+# =============================================================
+# VALIDATION
+# =============================================================
+
+validate_config() {
+    local errors=()
+    
+    # Check if config file exists and is readable
+    if [ -n "$CONFIG_FILE" ] && [ ! -f "$CONFIG_FILE" ]; then
+        errors+=("Config file not found: $CONFIG_FILE")
+    fi
+    
+    # Check model path
+    if [ -n "$MODEL_PATH" ] && [ ! -f "$MODEL_PATH" ]; then
+        errors+=("Model file not found: $MODEL_PATH")
+    fi
+    
+    # Check podman if not in dry-run
+    if [ "$DRY_RUN_MODE" = false ] && ! command -v podman &>/dev/null; then
+        errors+=("podman not found in PATH")
+    fi
+    
+    # Check container image format
+    if [ -n "$CONTAINER_IMAGE" ] && [[ ! "$CONTAINER_IMAGE" =~ ^[a-zA-Z0-9] ]]; then
+        errors+=("Invalid container image format: $CONTAINER_IMAGE")
+    fi
+    
+    # Check GPU layers
+    if ! [[ "$GPU_LAYERS" =~ ^[0-9]+$ ]]; then
+        errors+=("GPU layers must be a positive integer: $GPU_LAYERS")
+    fi
+    
+    # Check context size
+    if ! [[ "$CTX_SIZE" =~ ^[0-9]+$ ]]; then
+        errors+=("Context size must be a positive integer: $CTX_SIZE")
+    fi
+    
+    # Check threads
+    if ! [[ "$THREADS" =~ ^[0-9]+$ ]]; then
+        errors+=("Threads must be a positive integer: $THREADS")
+    fi
+    
+    # Check network mode
+    case "$NETWORK_MODE" in
+        default|isolated|host|none)
+            ;;
+        *)
+            errors+=("Invalid network mode: $NETWORK_MODE (must be: default, isolated, host, none)")
+            ;;
+    esac
+    
+    if [ ${#errors[@]} -gt 0 ]; then
+        for error in "${errors[@]}"; do
+            echo "VALIDATION ERROR: $error" >&2
+        done
+        return 1
+    fi
+    
+    return 0
+}
+
+load_config() {
+    if [ -z "$CONFIG_FILE" ]; then
+        return 0
+    fi
+    
+    if [ ! -f "$CONFIG_FILE" ]; then
+        echo "ERROR: Config file not found: $CONFIG_FILE" >&2
+        return 1
+    fi
+    
+    # Try to parse JSON config (simple key-value extraction)
+    # We support a minimal JSON subset for configuration
+    while IFS= read -r line; do
+        # Skip comments and empty lines
+        line=$(echo "$line" | sed 's/#.*//' | xargs)
+        [ -z "$line" ] && continue
+        
+        # Extract key-value pairs
+        if echo "$line" | grep -q ':'; then
+            key=$(echo "$line" | cut -d: -f1 | xargs)
+            value=$(echo "$line" | cut -d: -f2- | xargs)
+            
+            case "$key" in
+                model_path) MODEL_PATH="$value" ;;
+                container_image) CONTAINER_IMAGE="$value" ;;
+                gpu_layers) GPU_LAYERS="$value" ;;
+                ctx_size) CTX_SIZE="$value" ;;
+                threads) THREADS="$value" ;;
+                network_mode) NETWORK_MODE="$value" ;;
+            esac
+        fi
+    done < "$CONFIG_FILE"
+}
+
+# =============================================================
+# DRY-RUN MODE
+# =============================================================
+
+print_dry_run_plan() {
+    echo "============================================================"
+    echo "aSHARD Runner - DRY-RUN MODE"
+    echo "============================================================"
+    echo ""
+    echo "CONFIGURATION:"
+    echo "  Model path: $MODEL_PATH"
+    echo "  Container image: $CONTAINER_IMAGE"
+    echo "  GPU layers: $GPU_LAYERS"
+    echo "  Context size: $CTX_SIZE"
+    echo "  Threads: $THREADS"
+    echo "  Network mode: $NETWORK_MODE"
+    echo ""
+    
+    # Validate before printing plan
+    if ! validate_config; then
+        echo "DRY-RUN FAILED: Configuration validation errors exist"
+        echo "No commands will be executed (dry-run mode)"
+        exit 1
+    fi
+    
+    echo "PLANNED COMMANDS (would execute if not --dry-run):"
+    echo ""
+    
+    # Print podman pull
+    if [ -n "$CONTAINER_IMAGE" ]; then
+        echo "[1/4] PODMAN PULL:"
+        echo "  podman pull $CONTAINER_IMAGE"
+        echo ""
+    fi
+    
+    # Print GPU detection
+    echo "[2/4] GPU DETECTION:"
+    echo "  nvidia-smi --query-gpu=gpu_name,memory.total --format=csv"
+    echo ""
+    
+    # Print podman run command
+    echo "[3/4] PODMAN RUN:"
+    local net_args=""
+    case "$NETWORK_MODE" in
+        isolated) net_args="--network none" ;;
+        host) net_args="--network host" ;;
+        none) net_args="--network none" ;;
+        *) net_args="" ;;
+    esac
+    
+    local gpu_args=""
+    if command -v nvidia-smi &>/dev/null; then
+        gpu_args="--device nvidia.com/gpu=all"
+    fi
+    
+    cat <<EOF
+  podman run $net_args $gpu_args \\
+    -v $(pwd):/workspace \\
+    -v $MODEL_PATH:/model.gguf \\
+    -e MODEL_PATH=/model.gguf \\
+    -e GPU_LAYERS=$GPU_LAYERS \\
+    -e CTX_SIZE=$CTX_SIZE \\
+    -e THREADS=$THREADS \\
+    --rm \\
+    $CONTAINER_IMAGE \\
+    llama-cli \\
+      --model /model.gguf \\
+      --n-gpu-layers $GPU_LAYERS \\
+      --ctx-size $CTX_SIZE \\
+      --threads $THREADS \\
+      --prompt "[aSHARD] System prompt loaded\nUser: Hello" \\
+      --tokens 128 \\
+      --log-disabled
+EOF
+    echo ""
+    
+    # Print Hermes Agent invocation
+    echo "[4/4] HERMES AGENT:"
+    echo "  hermes-agent \\"
+    echo "    --model /model.gguf \\"
+    echo "    --ctx-size $CTX_SIZE \\"
+    echo "    --gpu-layers $GPU_LAYERS"
+    echo ""
+    
+    echo "============================================================"
+    echo "DRY-RUN COMPLETE: No commands were executed"
+    echo "Configuration is valid. To run for real, remove --dry-run"
+    echo "============================================================"
+}
+
+# =============================================================
+# REAL EXECUTION
+# =============================================================
+
+run_workload() {
+    echo "ERROR: Real execution not yet implemented" >&2
+    echo "This is a stub implementation for Hermes-Openclaw trial" >&2
+    echo "Use --dry-run to see planned commands" >&2
+    exit 1
+}
+
+# =============================================================
+# GENERATE CONFIG
+# =============================================================
+
+generate_sample_config() {
+    cat <<'EOF'
+{
+  "model_path": "/path/to/hermes-3-llama-3.1-8b-q3_k_m.gguf",
+  "container_image": "ghcr.io/ggerganov/llama.cpp:latest",
+  "gpu_layers": 18,
+  "ctx_size": 8192,
+  "threads": 4,
+  "network_mode": "default"
+}
+EOF
+}
+
+# =============================================================
+# MAIN
+# =============================================================
+
+main() {
+    parse_args "$@"
+    
+    # Load config if provided
+    if [ -n "$CONFIG_FILE" ]; then
+        load_config
+    fi
+    
+    # Handle commands
+    case "${COMMAND:-run}" in
+        generate-config)
+            generate_sample_config
+            exit 0
+            ;;
+        validate)
+            if validate_config; then
+                echo "Configuration is valid"
+                exit 0
+            else
+                echo "Configuration is invalid"
+                exit 1
+            fi
+            ;;
+        run)
+            if [ "$DRY_RUN_MODE" = true ]; then
+                print_dry_run_plan
+                exit 0
+            else
+                if ! validate_config; then
+                    exit 1
+                fi
+                run_workload
+            fi
+            ;;
+    esac
+}
+
+main "$@"

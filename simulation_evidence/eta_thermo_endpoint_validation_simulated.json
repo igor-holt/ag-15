@@ -1,0 +1,28 @@
+{
+  "envelope_version": "0.3.0",
+  "mode": "SIMULATED",
+  "simulation_note": "Endpoint not called - DRY-RUN mode",
+  "endpoint": "SIMULATED_eta_thermo_endpoint",
+  "called_at": null,
+  "response": null,
+  "validation": {
+    "fields_checked": ["ratio", "denominator", "interpretation", "caveats", "timestamp", "source_version"],
+    "all_present": null,
+    "denominator_valid": null,
+    "denominator_required": "k_B T ln 2",
+    "interpretation_required": "heuristic",
+    "status": "UNVERIFIED"
+  },
+  "gates": {
+    "G7_eta_thermo": {
+      "passed": false,
+      "required": "Yennefer eta_thermo endpoint returns required heuristic fields",
+      "status": "BLOCKED_eta_thermo_endpoint_not_verified",
+      "blocker": "BLOCKED_eta_thermo_endpoint_not_verified"
+    }
+  },
+  "simulation_metadata": {
+    "generated_by": "00_generate_simulation_evidence.sh",
+    "warning": "Requires live eta_thermo endpoint to validate"
+  }
+}

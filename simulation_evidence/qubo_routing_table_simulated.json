@@ -1,0 +1,31 @@
+{
+  "envelope_version": "0.3.0",
+  "mode": "SIMULATED",
+  "simulation_note": "DRY-RUN - No QUBO scheduler running, no real artifacts published",
+  "artifact_type": "dispatch.qubo.routing-table",
+  "published_at": null,
+  "scheduler_mode": "SIMULATED",
+  "publication_frequency": "per-minute (planned)",
+  "route_candidates": [],
+  "energy_class": null,
+  "eta_thermo_required": true,
+  "dissonance_required": true,
+  "allowed_lanes": ["local_fallback", "cloud_lane", "openclaw_subagent", "dispatch_qubo", "attest"],
+  "hash": null,
+  "gates": {
+    "G6_qubo_publication": {
+      "passed": false,
+      "required": "QUBO scheduler publishes routing-table artifact per minute AND diamondNode attests hash",
+      "status": "BLOCKED_no_qubo_scheduler",
+      "blockers": [
+        "BLOCKED_no_qubo_scheduler",
+        "BLOCKED_no_real_artifacts",
+        "BLOCKED_diamondnode_attest_not_available"
+      ]
+    }
+  },
+  "simulation_metadata": {
+    "generated_by": "00_generate_simulation_evidence.sh",
+    "warning": "Requires live QUBO scheduler and diamondNode attestation"
+  }
+}

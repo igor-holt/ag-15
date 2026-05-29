@@ -1,0 +1,68 @@
+{
+  "envelope_version": "0.3.0",
+  "mode": "SIMULATION",
+  "purpose": "Audit-safe handoff placeholders for Hermes-Openclaw trial",
+  "generated_at": "20260529_021825",
+  "generated_by": "00_generate_simulation_evidence.sh",
+  "total_files": 7,
+  "artifacts": [
+    {
+      "name": "gpu_hardware_profile_simulated.json",
+      "sha256": "d32274cf4d6a018717fed96152529540a238a846aca1a18af9b751c7368f3286",
+      "resolves_blocker": null,
+      "addresses_gate": null
+    },
+    {
+      "name": "gpu_layers_validation_simulated.log",
+      "sha256": "54b7c7419dcd3f1344d6b8d73fb06a067a5b413353e3347882003ff5be328627",
+      "resolves_blocker": null,
+      "addresses_gate": "G1_decode_tok_s"
+    },
+    {
+      "name": "benchmark_report_simulated.json",
+      "sha256": "8b3bf1c37e5aca534934a2bae5101adc16bef8895e521b78e5e53f98b7f8beed",
+      "resolves_blocker": null,
+      "addresses_gate": ["G1_decode_tok_s", "G2_first_token_latency"]
+    },
+    {
+      "name": "oom_tracking_simulated.json",
+      "sha256": "469479b9c8dabaaa58fb568abe5e75ce02a3b88dc3b9f44a56462a8c61dad3ba",
+      "resolves_blocker": null,
+      "addresses_gate": "G3_oom_rate"
+    },
+    {
+      "name": "network_out_drill_simulated.json",
+      "sha256": "f9a1e6edddd9450391ed8e4fdc08e4ba15cf26d5e2de7a771a99e4d815b704c5",
+      "resolves_blocker": null,
+      "addresses_gate": "G4_network_out"
+    },
+    {
+      "name": "qubo_routing_table_simulated.json",
+      "sha256": "2cd8f862dd7f592708b38654869f5aedf1c16bee6d7a6da39d34fff9898f6ce1",
+      "resolves_blocker": null,
+      "addresses_gate": "G6_qubo_publication"
+    },
+    {
+      "name": "eta_thermo_endpoint_validation_simulated.json",
+      "sha256": "1ad1f441375694bab3a6bd1629b1f868d57f0af38c78ea25bc8ab21c15ba8425",
+      "resolves_blocker": null,
+      "addresses_gate": "G7_eta_thermo"
+    }
+  ],
+  "blockers_resolved": [],
+  "blockers_remaining": [
+    "BLOCKED_no_benchmark_execution",
+    "BLOCKED_gpu_layers_unvalidated",
+    "BLOCKED_no_latency_measurement",
+    "BLOCKED_insufficient_sample_size",
+    "BLOCKED_network_out_drill_not_executed",
+    "BLOCKED_no_real_network_disruption",
+    "BLOCKED_no_qubo_scheduler",
+    "BLOCKED_no_real_artifacts",
+    "BLOCKED_diamondnode_attest_not_available",
+    "BLOCKED_eta_thermo_endpoint_not_verified"
+  ],
+  "ashard_dry_run_status": "RESOLVED",
+  "ashard_dry_run_evidence": "ashard_dry_run_transcript.txt",
+  "note": "ALL simulation artifacts are explicitly labeled as SIMULATED/DRY-RUN. They are placeholders for audit-safe handoff and MUST NOT be treated as real evidence. To resolve blockers, execute real infrastructure with scripts 01-06."
+}

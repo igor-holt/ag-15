@@ -1,0 +1,190 @@
+{
+  "envelope_version": "0.3.0",
+  "manifest_type": "a2a_route_manifest",
+  "generated_at": "2026-05-28T22:42:03Z",
+  "operator": "A2A_executor",
+  "trial_id": "hermes-openclaw-diamondnode-single-pass",
+  "plugin_spec": "genesis-conductor-plugin",
+  "routes": {
+    "hermes.gateway.intent": {
+      "event_type": "hermes.gateway.intent",
+      "tool": "gc.intent.submit",
+      "policy_tier": "canary",
+      "input_schema": {
+        "intent_id": "string",
+        "source_channel": "string",
+        "received_at": "ISO8601_timestamp",
+        "payload_sha256": "string",
+        "mode": "enum[dry_run, live]"
+      },
+      "output_schema": {
+        "intent_id": "string",
+        "classification": "string",
+        "dissonance_check_result": "object",
+        "submitted_at": "ISO8601_timestamp"
+      },
+      "failure_mode": "local_fallback",
+      "dry_run_behavior": "classify intent and return planned route without execution",
+      "notes": "Routes through TAEX for classification. In dry-run mode, returns classification but does not execute."
+    },
+    "dispatch.qubo.published": {
+      "event_type": "dispatch.qubo.published",
+      "tool": "gc.intent.execute",
+      "policy_tier": "guardian",
+      "input_schema": {
+        "artifact_id": "string",
+        "qubo_table_sha256": "string",
+        "published_at": "ISO8601_timestamp",
+        "route_count": "integer",
+        "scheduler_mode": "enum[live, dry_run]"
+      },
+      "output_schema": {
+        "artifact_id": "string",
+        "execution_status": "string",
+        "route_manifest": "object",
+        "attestation_requested": "boolean"
+      },
+      "failure_mode": "blocked",
+      "dry_run_behavior": "publish schema to simulated scheduler, generate artifact hash, but do not request attestation",
+      "notes": "QUBO publication requires real scheduler. In dry-run, only schema validation occurs."
+    },
+    "taex.classify": {
+      "event_type": "taex.classify",
+      "tool": "gc.thermodynamic.evaluate",
+      "policy_tier": "observer",
+      "input_schema": {
+        "intent_id": "string",
+        "semantic_class": "string",
+        "energy_class": "string",
+        "confidence": "number",
+        "dissonance_required": "boolean"
+      },
+      "output_schema": {
+        "intent_id": "string",
+        "classification": "object",
+        "energy_estimate": "object",
+        "dissonance_score": "number"
+      },
+      "failure_mode": "local_fallback",
+      "dry_run_behavior": "return mock classification with confidence=0.0",
+      "notes": "TAEX classification with thermodynamic evaluation. dry-run returns zero-confidence mock."
+    },
+    "taex.route": {
+      "event_type": "taex.route",
+      "tool": "gc.intent.execute",
+      "policy_tier": "canary",
+      "input_schema": {
+        "intent_id": "string",
+        "selected_lane": "string",
+        "rejected_lanes": "array",
+        "eta_thermo_ratio": "number",
+        "caveats": "array"
+      },
+      "output_schema": {
+        "intent_id": "string",
+        "route_decision": "object",
+        "eta_thermo": "object",
+        "executed_at": "ISO8601_timestamp"
+      },
+      "failure_mode": "local_fallback",
+      "dry_run_behavior": "return planned route with simulated eta_thermo values",
+      "notes": "Route decision requires eta_thermo from Yennefer. dry-run uses contract-defined heuristic values."
+    },
+    "hermes.local.fallback": {
+      "event_type": "hermes.local.fallback",
+      "tool": "local",
+      "policy_tier": "observer",
+      "input_schema": {
+        "intent_id": "string",
+        "model_artifact": "string",
+        "runtime": "string",
+        "ctx": "integer",
+        "gpu_layers": "integer",
+        "mode": "enum[gpu, cpu, fallback]",
+        "result_sha256": "string"
+      },
+      "output_schema": {
+        "intent_id": "string",
+        "fallback_used": "boolean",
+        "result": "object",
+        "result_sha256": "string",
+        "computed_at": "ISO8601_timestamp"
+      },
+      "failure_mode": "blocked",
+      "dry_run_behavior": "execute local Hermes Agent with dry-run config, generate result_sha256 of planned output",
+      "notes": "Local fallback execution for Hermes-3-Llama-3.1-8B Q3_K_M. dry-run generates hash of planned result."
+    },
+    "openclaw.subagent.completed": {
+      "event_type": "openclaw.subagent.completed",
+      "tool": "gc.memory.store",
+      "policy_tier": "canary",
+      "input_schema": {
+        "task_id": "string",
+        "agent": "string",
+        "result_sha256": "string",
+        "stdout_sha256": "string",
+        "stderr_sha256": "string",
+        "exit_code": "integer"
+      },
+      "output_schema": {
+        "task_id": "string",
+        "agent": "string",
+        "memory_stored": "boolean",
+        "stored_at": "ISO8601_timestamp"
+      },
+      "failure_mode": "local_fallback",
+      "dry_run_behavior": "store mock results with zero byte hashes (empty content)",
+      "notes": "Subagent task completion with memory storage. dry-run stores hash of empty content."
+    },
+    "task.completed": {
+      "event_type": "task.completed",
+      "tool": "gc.settlement.settle",
+      "policy_tier": "guardian",
+      "input_schema": {
+        "task_id": "string",
+        "artifact_bundle_sha256": "string",
+        "acceptance_gates": "object",
+        "blockers": "array",
+        "attestation_request_sha256": "string"
+      },
+      "output_schema": {
+        "task_id": "string",
+        "settlement_status": "string",
+        "ledger_id": "string",
+        "attestation_status": "string",
+        "settled_at": "ISO8601_timestamp"
+      },
+      "failure_mode": "blocked",
+      "dry_run_behavior": "generate settlement request but do NOT call gc.settlement.settle - no real artifacts to attest",
+      "notes": "Final settlement requires real diamondNode attestation. dry-run generates settlement manifest but blocks on attestation."
+    }
+  },
+  "policy_tiers": {
+    "observer": {
+      "description": "Read-only operations, no state changes",
+      "can_use": ["gc.thermodynamic.evaluate", "gc.memory.recall"],
+      "cannot_use": ["gc.settlement.settle", "gc.intent.execute"]
+    },
+    "canary": {
+      "description": "Safe write operations with rollback capability",
+      "can_use": ["gc.intent.submit", "gc.intent.execute", "gc.memory.store"],
+      "cannot_use": ["gc.settlement.settle"]
+    },
+    "guardian": {
+      "description": "Privileged operations requiring real artifacts",
+      "can_use": ["gc.settlement.settle", "gc.intent.execute"],
+      "cannot_use": []
+    }
+  },
+  "dry_run_constraints": {
+    "allowed": ["gc.discover", "gc.intent.submit", "gc.thermodynamic.evaluate", "gc.memory.store"],
+    "blocked": ["gc.settlement.settle", "gc.intent.execute"],
+    "reason": "No real artifacts exist to settle or execute against. All write operations are simulated."
+  },
+  "diamondNode_attestation": {
+    "endpoint": "POST /api/vault/attest",
+    "status": "BLOCKED_diamondnode_attest_not_available",
+    "required_fields": ["payload_sha256", "signature_ed25519", "kid", "timestamp", "ledger_row_id"],
+    "notes": "diamondNode attestation requires real artifact hashes. dry-run mode has no real artifacts to attest."
+  }
+}

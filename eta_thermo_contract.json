@@ -1,0 +1,89 @@
+{
+  "envelope_version": "0.3.0",
+  "contract_type": "eta_thermo_endpoint",
+  "endpoint_path": "/api/thermodynamic/eta_thermo",
+  "version": "1.0",
+  "description": "Yennefer eta_thermo endpoint contract for Hermes-Openclaw trial",
+  "required_fields": {
+    "ratio": {
+      "type": "number",
+      "required": true,
+      "description": "Thermodynamic efficiency ratio",
+      "validation": "Must be a numeric value"
+    },
+    "denominator": {
+      "type": "string",
+      "required": true,
+      "description": "Denominator expression for eta_thermo",
+      "exact_value_required": "k_B T ln 2",
+      "validation": "Must exactly equal 'k_B T ln 2'"
+    },
+    "interpretation": {
+      "type": "string",
+      "required": true,
+      "description": "Interpretation of the thermodynamic result",
+      "exact_value_required": "heuristic",
+      "validation": "Must exactly equal 'heuristic'"
+    },
+    "caveats": {
+      "type": "array",
+      "required": true,
+      "items": {
+        "type": "string"
+      },
+      "description": "List of caveats and limitations",
+      "validation": "Must be non-empty array"
+    },
+    "timestamp": {
+      "type": "ISO8601_timestamp",
+      "required": true,
+      "description": "When the evaluation was performed"
+    },
+    "source_version": {
+      "type": "string",
+      "required": true,
+      "description": "Version of the source/model used",
+      "validation": "Must be non-empty string"
+    }
+  },
+  "optional_fields": {
+    "model_name": {
+      "type": "string",
+      "description": "Name of the model used for evaluation"
+    },
+    "compute_backend": {
+      "type": "string",
+      "description": "Compute backend used (cpu, gpu, etc.)"
+    },
+    "input_parameters": {
+      "type": "object",
+      "description": "Additional input parameters used"
+    }
+  },
+  "validation_rules": {
+    "denominator_exact_match": {
+      "field": "denominator",
+      "required_value": "k_B T ln 2",
+      "error_message": "denominator must be exactly 'k_B T ln 2'"
+    },
+    "interpretation_exact_match": {
+      "field": "interpretation",
+      "required_value": "heuristic",
+      "error_message": "interpretation must be exactly 'heuristic'"
+    },
+    "ratio_type": {
+      "field": "ratio",
+      "type": "number",
+      "min": 0,
+      "error_message": "ratio must be a positive number"
+    }
+  },
+  "verification_status": {
+    "endpoint_verified": false,
+    "verification_method": "None (dry-run mode)",
+    "last_verified": null,
+    "notes": "Endpoint contract defined but not verified against live Yennefer endpoint. Verification requires calling live endpoint and validating response schema."
+  },
+  "blocker": "BLOCKED_eta_thermo_endpoint_not_verified",
+  "dry_run_disclaimer": "This contract is defined for dry-run purposes. Actual verification requires a live Yennefer endpoint returning the exact required field values."
+}

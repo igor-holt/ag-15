@@ -1,0 +1,51 @@
+{
+  "envelope_version": "0.3.0",
+  "artifact_id": "qubo-hermes-openclaw-dry-run-20260528-001",
+  "published_at": "2026-05-28T22:42:03Z",
+  "route_candidates": [
+    {
+      "route_id": "route-local-fallback",
+      "semantic_class": "local_fallback",
+      "energy_class": "low",
+      "cost_weight": 1.0,
+      "latency_weight": 10.0
+    },
+    {
+      "route_id": "route-cloud-lane",
+      "semantic_class": "cloud_lane",
+      "energy_class": "medium",
+      "cost_weight": 50.0,
+      "latency_weight": 100.0
+    },
+    {
+      "route_id": "route-openclaw-subagent",
+      "semantic_class": "openclaw_subagent",
+      "energy_class": "high",
+      "cost_weight": 200.0,
+      "latency_weight": 50.0
+    },
+    {
+      "route_id": "route-dispatch-qubo",
+      "semantic_class": "dispatch_qubo",
+      "energy_class": "medium",
+      "cost_weight": 75.0,
+      "latency_weight": 25.0
+    },
+    {
+      "route_id": "route-attest",
+      "semantic_class": "attest",
+      "energy_class": "critical",
+      "cost_weight": 500.0,
+      "latency_weight": 1000.0
+    }
+  ],
+  "eta_thermo_required": true,
+  "dissonance_required": true,
+  "allowed_lane": "local_fallback",
+  "scheduler_mode": "dry_run",
+  "metadata": {
+    "trial_id": "hermes-openclaw-diamondnode-single-pass",
+    "generated_by": "A2A_executor",
+    "note": "SAMPLE: This is a dry-run sample QUBO table. No real scheduler is publishing this. Hash is for schema validation only."
+  }
+}
